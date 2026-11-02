@@ -239,6 +239,7 @@ class Declarations {
 				argument: arg == null ? null : arg.name,
 				optional: arg == null ? true : arg.opt,
 				nullable: nullable(typeOfDecl(decl)),
+				values: callback != null ? null : valuesOf(typeOfDecl(decl)),
 			});
 		}
 
@@ -751,6 +752,41 @@ class Declarations {
 	}
 
 	/**
+		The words a property may be, when its type is an `enum abstract` over
+		`String` -- `nui.Scale`'s four, `nui.ButtonStyle`'s five. Null for any
+		other type, which may be anything.
+
+		So that markup can refuse `<Button style="plan"/>` while compiling.
+		The type already says the set is closed; a backend that declares the
+		field as that type and then lets a literal through unread would be
+		answering a question it had the answer to.
+	**/
+	static function valuesOf(t:Type):Null<Array<String>> {
+		var abs = switch (t.follow()) {
+			case TAbstract(ref, _): ref.get();
+			case _: return null;
+		};
+		if (!abs.meta.has(":enum") || abs.impl == null) return null;
+		var out:Array<String> = [];
+		for (field in abs.impl.get().statics.get()) {
+			if (!field.meta.has(":enum")) continue;
+			var expr = try field.expr() catch (_:Dynamic) null;
+			var word = expr == null ? null : wordOf(expr);
+			if (word != null) out.push(word);
+		}
+		return out.length == 0 ? null : out;
+	}
+
+	/** The string an enum abstract's value is, through the cast the compiler wraps it in. **/
+	static function wordOf(e:TypedExpr):Null<String> {
+		return switch (e.expr) {
+			case TConst(TString(s)): s;
+			case TCast(inner, _) | TMeta(_, inner) | TParenthesis(inner): wordOf(inner);
+			case _: null;
+		}
+	}
+
+	/**
 		A declared property whose type this module cannot spell.
 
 		It used to answer "String" by falling off the end of a switch, which is
@@ -971,6 +1007,13 @@ typedef Prop = {
 
 	/** Whether the field holds the cell's NAME rather than the cell. **/
 	@:optional var named:Bool;
+
+	/**
+		The words it may be, when its type is an `enum abstract` over `String`
+		(`nui.Scale`, `nui.ButtonStyle`) ; null when it may be any string.
+		What lets markup refuse a literal that is none of them.
+	**/
+	@:optional var values:Null<Array<String>>;
 
 	/**
 		A function the canonical value passes through on its way in.

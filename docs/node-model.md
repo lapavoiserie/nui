@@ -631,12 +631,18 @@ rather than a child, because a button has one icon and one label, and naming it 
 accessibility is then the renderer's job, not the tree's.
 
 **`style`** (optional) is a hint, like a `Picker`'s, about how much the button
-should stand out — the meaning stays the act:
+should stand out — the meaning stays the act. Five words, which is a closed set
+and so a type (`nui.ButtonStyle`) rather than five strings:
 
 - `primary` — the one act a screen is for (save, add a chore), drawn prominent and
   in the accent. One per screen or dialog; a backend draws its own prominent style.
+- `secondary` — an alternative beside the primary one (cancel, later): on the
+  surface with a hairline, so the accent stays with the one act the screen is for.
 - `plain` — no chrome, for the secondary acts of a row (skip, undo), so a list of
   ten rows is not ten rows of boxes.
+- `danger` — an act that destroys something, in the danger colour; a backend that
+  models light draws it matte, as it does any `Danger` role. Always after a
+  confirmation, which is the application's to put up.
 - `check` — a round mark that ticks a thing off, the way a to-do list does. The
   **`checked`** property (`Bool`) draws it ticked; the **label is spoken, not
   shown** — "Mark the dishes done" — because a check carries no text of its own.

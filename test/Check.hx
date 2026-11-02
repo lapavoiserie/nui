@@ -579,9 +579,19 @@ class Check {
 		check("and anything else is a tab bar",
 			!nui.Presentation.isSidebar("side") && !nui.Presentation.isSidebar(null)
 			&& !nui.Presentation.isSidebar(nui.Presentation.SEGMENTED));
-		check("a button style is asked for by name, in any case",
-			nui.Presentation.is("Primary", nui.Presentation.PRIMARY) && nui.Presentation.is("check", nui.Presentation.CHECK)
-			&& !nui.Presentation.is(null, nui.Presentation.PLAIN) && !nui.Presentation.is("primary", nui.Presentation.PLAIN));
+
+		// --- ButtonStyle ---
+		//
+		// A closed set of five, so a type rather than five strings : the value
+		// IS the wire's word, and what a node said is normalised on the way in.
+		var plain:nui.ButtonStyle = nui.ButtonStyle.said("Plain");
+		check("a button style is read in any case", plain == nui.ButtonStyle.Plain);
+		check("and it is the canon's word", (plain : String) == "plain"
+			&& (nui.ButtonStyle.Check : String) == "check");
+		check("a word that is none of the five is primary, which is what no word means",
+			nui.ButtonStyle.said("fancy") == nui.ButtonStyle.Primary
+			&& nui.ButtonStyle.said("danger") == nui.ButtonStyle.Danger);
+		check("and nothing said stays nothing said", nui.ButtonStyle.said(null) == null);
 
 		// --- Orientation ---
 		//
